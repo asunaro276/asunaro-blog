@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import HomePage from "/presentation/components/HomePage/index.astro";
 import Layout from "/presentation/layouts/Layout.astro";
-import { AstroSeo } from "@astrolib/seo";
+import Seo from "../../../components/common/Seo/index.astro";
 import { Page as PageDomain } from "/domain/models/page/Page";
 import { DIContainer } from "/infrastructure/di/DIContainer";
 
@@ -38,7 +38,7 @@ const {
 });
 ---
 
-<AstroSeo
+<Seo
 	title="Asunaro Blog"
 	description=`${tag.name}に関する記事一覧`
 	openGraph={{

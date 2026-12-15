@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import HomePage from "../components/HomePage/index.astro";
-import { AstroSeo } from "@astrolib/seo";
+import Seo from "../components/common/Seo/index.astro";
 import { DIContainer } from "/infrastructure/di/DIContainer";
 import { Page as PageDomain } from "/domain/models/page/Page";
 import type { GetStaticPaths } from "astro";
@@ -33,7 +33,7 @@ const {
 });
 ---
 
-<AstroSeo
+<Seo
 	title="Asunaro Blog"
 	description="一ソフトウェアエンジニアの技術ブログです。考えたことや技術で遊んだ記録を書いています。"
 	openGraph={{

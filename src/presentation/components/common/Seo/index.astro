@@ -1,0 +1,38 @@
+---
+interface Props {
+	title?: string;
+	description?: string;
+	openGraph?: {
+		title?: string;
+		description?: string;
+		images?: { url: string }[];
+	};
+	twitter?: {
+		cardType?: string;
+	};
+}
+
+const { title, description, openGraph, twitter } = Astro.props;
+const ogTitle = openGraph?.title ?? title;
+const ogDescription = openGraph?.description ?? description;
+const ogImage = openGraph?.images?.[0]?.url;
+---
+
+{title && <title>{title}</title>}
+{description && <meta name="description" content={description} />}
+{ogTitle && <meta property="og:title" content={ogTitle} />}
+{ogDescription && <meta property="og:description" content={ogDescription} />}
+{ogImage && <meta property="og:image" content={ogImage} />}
+<meta property="og:type" content="website" />
+{
+	twitter?.cardType && (
+		<meta name="twitter:card" content={twitter.cardType} />
+	)
+}
+{ogTitle && <meta name="twitter:title" content={ogTitle} />}
+{
+	ogDescription && (
+		<meta name="twitter:description" content={ogDescription} />
+	)
+}
+{ogImage && <meta name="twitter:image" content={ogImage} />}
