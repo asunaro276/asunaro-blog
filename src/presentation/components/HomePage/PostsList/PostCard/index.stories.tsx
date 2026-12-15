@@ -55,7 +55,7 @@ const articleWithoutCover = Article.create(
   "sample-article-2",
   "Astroで静的サイトを構築する方法",
   "",
-  new CoverImage("", "", "", "", 0, 0, "/images/default-cover.jpg"),
+  new CoverImage("", "", "", "", 0, 0, "/images/default-cover.svg"),
   new Category("other", "Other"),
   [],
   "<p>記事本文</p>",

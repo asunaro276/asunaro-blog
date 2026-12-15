@@ -7,6 +7,7 @@ import {
   extractDateFromFilename,
   isSupportedArticleDate,
 } from '../date/parseArticleDate';
+import { resolveArticleTitle } from '../markdown/resolveArticleTitle';
 
 export interface R2LoaderOptions {
   bucket: string;
@@ -165,6 +166,12 @@ export function r2Loader(options: R2LoaderOptions): Loader {
             if (!data.category) {
               logger.warn(`Missing category in ${key} (treated as 'other')`);
               data.category = 'other';
+            }
+            // titleが欠落・空だとFEATUREDや記事ページでタイトルが空表示になるため補完する
+            const resolvedTitle = resolveArticleTitle(data.title, body, key);
+            if (resolvedTitle !== data.title) {
+              logger.warn(`Missing title in ${key} (treated as '${resolvedTitle}')`);
+              data.title = resolvedTitle;
             }
 
             // 日付の正規化

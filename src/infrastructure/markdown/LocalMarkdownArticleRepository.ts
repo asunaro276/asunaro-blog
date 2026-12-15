@@ -8,6 +8,7 @@ import { CoverImage } from '/domain/models/article/cover-image/CoverImage'
 import { Page } from '/domain/models/page/Page'
 import type { YearMonth } from '/domain/models/article/yearmonth/YearMonth'
 import { parseArticleDate, isSupportedArticleDate } from '../date/parseArticleDate'
+import { resolveArticleTitle } from './resolveArticleTitle'
 
 /**
  * Markdown内の相対パス画像を絶対パスに変換
@@ -61,6 +62,8 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
       throw new Error(`Article not found: ${articleId}`)
     }
 
+    const title = resolveArticleTitle(entry.data.title, entry.body)
+
     // Markdown内の画像パスを変換してからHTMLに変換
     const transformedMarkdown = transformMarkdownImagePaths(entry.body ?? "本文はまだ書かれていません")
     const htmlBody = await marked.parse(transformedMarkdown)
@@ -70,21 +73,21 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
     if (!entry.data.coverImage) {
       // coverImageがない場合のデフォルト
       coverImage = new CoverImage(
-        entry.data.title,
-        entry.data.coverImageAlt || entry.data.title,
+        title,
+        entry.data.coverImageAlt || title,
         entry.data.description ?? '',
-        'default-cover.jpg',
+        'default-cover.svg',
         630,
         1200,
-        '/images/default-cover.jpg',
+        '/images/default-cover.svg',
         undefined
       )
     } else if (typeof entry.data.coverImage === 'string') {
       // R2からのURL文字列、または相対パス
       const coverImageUrl = transformCoverImagePath(entry.data.coverImage)
       coverImage = new CoverImage(
-        entry.data.title,
-        entry.data.coverImageAlt || entry.data.title,
+        title,
+        entry.data.coverImageAlt || title,
         entry.data.description ?? '',
         coverImageUrl.split('/').pop() || 'cover.jpg',
         630,
@@ -95,8 +98,8 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
     } else {
       // Astroの画像オブジェクト（globローダー使用時）
       coverImage = new CoverImage(
-        entry.data.title,
-        entry.data.coverImageAlt || entry.data.title,
+        title,
+        entry.data.coverImageAlt || title,
         entry.data.description ?? '',
         'cover.jpg',
         entry.data.coverImage.height || 630,
@@ -118,7 +121,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
 
     return Article.create(
       entry.id,
-      entry.data.title,
+      title,
       entry.data.description ?? '',
       coverImage,
       new Category(entry.data.category ?? 'other', entry.data.category ?? 'other'),
@@ -186,6 +189,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
           return null
         }
         const updatedAt = parseArticleDate(entry.data.updatedAt) ?? publishedAt
+        const title = resolveArticleTitle(entry.data.title, entry.body)
 
         // Markdown内の画像パスを変換してからHTMLに変換
         const transformedMarkdown = transformMarkdownImagePaths(entry.body ?? "")
@@ -196,21 +200,21 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
         if (!entry.data.coverImage) {
           // coverImageがない場合のデフォルト
           coverImage = new CoverImage(
-            entry.data.title,
-            entry.data.coverImageAlt || entry.data.title,
+            title,
+            entry.data.coverImageAlt || title,
             entry.data.description ?? '',
-            'default-cover.jpg',
+            'default-cover.svg',
             630,
             1200,
-            '/images/default-cover.jpg',
+            '/images/default-cover.svg',
             undefined
           )
         } else if (typeof entry.data.coverImage === 'string') {
           // R2からのURL文字列、または相対パス
           const coverImageUrl = transformCoverImagePath(entry.data.coverImage)
           coverImage = new CoverImage(
-            entry.data.title,
-            entry.data.coverImageAlt || entry.data.title,
+            title,
+            entry.data.coverImageAlt || title,
             entry.data.description ?? '',
             coverImageUrl.split('/').pop() || 'cover.jpg',
             630,
@@ -221,8 +225,8 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
         } else {
           // Astroの画像オブジェクト（globローダー使用時）
           coverImage = new CoverImage(
-            entry.data.title,
-            entry.data.coverImageAlt || entry.data.title,
+            title,
+            entry.data.coverImageAlt || title,
             entry.data.description ?? '',
             'cover.jpg',
             entry.data.coverImage.height || 630,
@@ -234,7 +238,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
 
         return Article.create(
           entry.id,
-          entry.data.title,
+          title,
           entry.data.description ?? '',
           coverImage,
           new Category(entry.data.category ?? 'other', entry.data.category ?? 'other'),

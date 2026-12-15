@@ -12,10 +12,10 @@ if (article.coverImage.src instanceof URL) {
   imageSrc = article.coverImage.src.href;
 } else if (typeof article.coverImage.src === 'object' && (article.coverImage.src as any)?.src) {
   imageSrc = (article.coverImage.src as any).src;
-} else if (typeof article.coverImage.src === 'string') {
+} else if (typeof article.coverImage.src === 'string' && article.coverImage.src.trim() !== '') {
   imageSrc = article.coverImage.src;
 } else {
-  imageSrc = '/images/default-cover.jpg';
+  imageSrc = '/images/default-cover.svg';
 }
 ---
 

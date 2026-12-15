@@ -17,8 +17,8 @@ function getImageSrc(article: Article): string {
   if (typeof article.coverImage.src === "object" && (article.coverImage.src as any)?.src) {
     return (article.coverImage.src as any).src;
   }
-  if (typeof article.coverImage.src === "string") return article.coverImage.src;
-  return "/images/default-cover.jpg";
+  if (typeof article.coverImage.src === "string" && article.coverImage.src.trim() !== "") return article.coverImage.src;
+  return "/images/default-cover.svg";
 }
 ---
 
