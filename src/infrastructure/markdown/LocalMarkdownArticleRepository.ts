@@ -7,6 +7,7 @@ import { Tag } from '/domain/models/article/tag/Tag'
 import { CoverImage } from '/domain/models/article/cover-image/CoverImage'
 import { Page } from '/domain/models/page/Page'
 import type { YearMonth } from '/domain/models/article/yearmonth/YearMonth'
+import { parseArticleDate, isSupportedArticleDate } from '../date/parseArticleDate'
 
 /**
  * Markdown内の相対パス画像を絶対パスに変換
@@ -40,12 +41,16 @@ function normalizeTags(tags: unknown): Tag[] {
 }
 
 /**
- * 日付の正規化（Dateオブジェクト／文字列のどちらでもISO文字列にする）
+ * 公開日の解決
+ * publishedAtが欠落・不正・範囲外（2023年〜今年の外）の場合は
+ * updatedAtで補完し、それも駄目ならundefinedを返す。
+ * 以前はnew Date(0)（1970年）にフォールバックしており、
+ * YearMonthの範囲チェックでビルド全体が落ちていた。
  */
-function toIsoString(value: Date | string | undefined): string | undefined {
-  if (!value) return undefined
-  const date = value instanceof Date ? value : new Date(value)
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+function resolvePublishedAt(entry: any): Date | undefined {
+  const published =
+    parseArticleDate(entry.data.publishedAt) ?? parseArticleDate(entry.data.updatedAt)
+  return published && isSupportedArticleDate(published) ? published : undefined
 }
 
 export class LocalMarkdownArticleRepository implements IArticleRepository {
@@ -101,6 +106,16 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
       )
     }
 
+    // 日付が不正でもビルドを落とさないよう、警告付きで今日の日付に補完する
+    let publishedAt = resolvePublishedAt(entry)
+    if (!publishedAt) {
+      console.warn(
+        `Invalid or missing publishedAt in article ${entry.id}: ${JSON.stringify(entry.data.publishedAt)} (treated as today)`
+      )
+      publishedAt = new Date()
+    }
+    const updatedAt = parseArticleDate(entry.data.updatedAt) ?? publishedAt
+
     return Article.create(
       entry.id,
       entry.data.title,
@@ -109,8 +124,8 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
       new Category(entry.data.category ?? 'other', entry.data.category ?? 'other'),
       normalizeTags(entry.data.tags),
       htmlBody,
-      toIsoString(entry.data.updatedAt) || toIsoString(entry.data.publishedAt) || new Date(0).toISOString(),
-      toIsoString(entry.data.publishedAt) || new Date(0).toISOString()
+      updatedAt.toISOString(),
+      publishedAt.toISOString()
     )
   }
 
@@ -160,8 +175,18 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
       return true
     })
 
-    const articles = await Promise.all(
+    const mapped = await Promise.all(
       entries.map(async (entry: any) => {
+        // 日付が欠落・不正・範囲外の記事は、ビルド全体を落とさず警告付きでスキップ
+        const publishedAt = resolvePublishedAt(entry)
+        if (!publishedAt) {
+          console.warn(
+            `Invalid or missing publishedAt in article ${entry.id}: ${JSON.stringify(entry.data.publishedAt)} (skipped)`
+          )
+          return null
+        }
+        const updatedAt = parseArticleDate(entry.data.updatedAt) ?? publishedAt
+
         // Markdown内の画像パスを変換してからHTMLに変換
         const transformedMarkdown = transformMarkdownImagePaths(entry.body ?? "")
         const htmlBody = await marked.parse(transformedMarkdown)
@@ -215,11 +240,12 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
           new Category(entry.data.category ?? 'other', entry.data.category ?? 'other'),
           normalizeTags(entry.data.tags),
           htmlBody,
-          toIsoString(entry.data.updatedAt) || toIsoString(entry.data.publishedAt) || new Date(0).toISOString(),
-          toIsoString(entry.data.publishedAt) || new Date(0).toISOString()
+          updatedAt.toISOString(),
+          publishedAt.toISOString()
         )
       })
     )
+    const articles = mapped.filter((a): a is Article => a !== null)
 
     // publishedAtで降順ソート
     articles.sort((a, b) =>

@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content'
 import type { IYearMonthRepository } from '/domain/interfaces/article/IYearMonthRepository'
 import { YearMonth } from '/domain/models/article/yearmonth/YearMonth'
+import { parseArticleDate, isSupportedArticleDate } from '../date/parseArticleDate'
 
 export class LocalMarkdownYearMonthRepository implements IYearMonthRepository {
   async fetchYearMonths(): Promise<YearMonth[]> {
@@ -21,7 +22,15 @@ export class LocalMarkdownYearMonthRepository implements IYearMonthRepository {
     const yearMonthMap = new Map<string, { year: number; month: number; count: number }>()
 
     for (const entry of entries) {
-      const date = new Date(entry.data.publishedAt)
+      // 日付が欠落・不正・範囲外の記事は集計から除外（YearMonth生成で落ちるため）
+      const date =
+        parseArticleDate(entry.data.publishedAt) ?? parseArticleDate(entry.data.updatedAt)
+      if (!date || !isSupportedArticleDate(date)) {
+        console.warn(
+          `Invalid or missing publishedAt in article ${entry.id}: ${JSON.stringify(entry.data.publishedAt)} (skipped in year-month aggregation)`
+        )
+        continue
+      }
       const year = date.getFullYear()
       const month = date.getMonth() + 1 // getMonth() は 0始まりなので +1
       const key = `${year}-${month}`

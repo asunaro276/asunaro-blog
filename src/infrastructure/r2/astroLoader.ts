@@ -2,6 +2,11 @@ import type { Loader } from 'astro/loaders';
 import matter from 'gray-matter';
 import { createHash } from 'crypto';
 import { R2Client } from './Client';
+import {
+  parseArticleDate,
+  extractDateFromFilename,
+  isSupportedArticleDate,
+} from '../date/parseArticleDate';
 
 export interface R2LoaderOptions {
   bucket: string;
@@ -161,6 +166,39 @@ export function r2Loader(options: R2LoaderOptions): Loader {
               logger.warn(`Missing category in ${key} (treated as 'other')`);
               data.category = 'other';
             }
+
+            // 日付の正規化
+            // publishedAtが欠落・不正形式だと利用側で1970年として解釈され、
+            // YearMonthの範囲チェックでビルド全体が落ちる。
+            // 別名フィールド→ファイル名の日付の順に補完し、
+            // それでも決まらない／範囲外（2023年〜今年）の記事は
+            // 警告を出してスキップする。
+            const publishedAt =
+              parseArticleDate(data.publishedAt) ??
+              parseArticleDate(data.date) ??
+              parseArticleDate(data.createdAt) ??
+              parseArticleDate(data.created) ??
+              extractDateFromFilename(key);
+            if (!publishedAt || !isSupportedArticleDate(publishedAt)) {
+              logger.warn(
+                `Invalid or missing publishedAt in ${key}: ${JSON.stringify(data.publishedAt)} (skipped)`
+              );
+              continue;
+            }
+            if (!(data.publishedAt instanceof Date) || data.publishedAt.getTime() !== publishedAt.getTime()) {
+              logger.warn(
+                `Normalized publishedAt in ${key}: ${JSON.stringify(data.publishedAt)} -> ${publishedAt.toISOString()}`
+              );
+            }
+            data.publishedAt = publishedAt;
+
+            const updatedAt = parseArticleDate(data.updatedAt);
+            if (data.updatedAt !== undefined && data.updatedAt !== null && !updatedAt) {
+              logger.warn(
+                `Invalid updatedAt in ${key}: ${JSON.stringify(data.updatedAt)} (treated as publishedAt)`
+              );
+            }
+            data.updatedAt = updatedAt ?? publishedAt;
 
             // IDを生成
             // 1. frontmatterにslugがあればそれを使用
