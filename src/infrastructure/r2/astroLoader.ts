@@ -137,6 +137,31 @@ export function r2Loader(options: R2LoaderOptions): Loader {
               data.coverImage = transformCoverImageUrl(data.coverImage, publicUrl);
             }
 
+            // frontmatterの正規化
+            // このローダーはparseData（スキーマ検証）を通さないため、
+            // tagsがない／文字列の記事がそのまま届き、利用側の.mapで落ちる。
+            // スキーマ（tags: string[]、デフォルト[]）に合わせてここで揃える。
+            if (Array.isArray(data.tags)) {
+              data.tags = data.tags.map((t: unknown) => String(t));
+            } else if (typeof data.tags === 'string' && data.tags.trim() !== '') {
+              data.tags = data.tags.split(',').map((t: string) => t.trim()).filter(Boolean);
+            } else {
+              if (data.tags !== undefined && data.tags !== null) {
+                logger.warn(`Invalid tags in ${key}: ${JSON.stringify(data.tags)} (treated as [])`);
+              } else {
+                logger.warn(`Missing tags in ${key} (treated as [])`);
+              }
+              data.tags = [];
+            }
+            if (data.description === undefined || data.description === null) {
+              logger.warn(`Missing description in ${key} (treated as '')`);
+              data.description = '';
+            }
+            if (!data.category) {
+              logger.warn(`Missing category in ${key} (treated as 'other')`);
+              data.category = 'other';
+            }
+
             // IDを生成
             // 1. frontmatterにslugがあればそれを使用
             // 2. なければファイル名のハッシュ値を生成（短縮版）

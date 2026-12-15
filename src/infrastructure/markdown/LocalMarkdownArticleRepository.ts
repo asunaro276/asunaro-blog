@@ -24,6 +24,30 @@ function transformCoverImagePath(coverImagePath: string): string {
   return coverImagePath.replace(/^\.\.\/assets\//, '/assets/')
 }
 
+/**
+ * tagsの正規化
+ * R2ローダーはparseDataを通さないため、frontmatterにtagsがない記事は
+ * undefinedのまま届く。文字列で書かれている場合も含めて配列に揃える。
+ */
+function normalizeTags(tags: unknown): Tag[] {
+  if (Array.isArray(tags)) {
+    return tags.map((t) => new Tag(String(t), String(t)))
+  }
+  if (typeof tags === 'string' && tags.trim() !== '') {
+    return tags.split(',').map((t) => t.trim()).filter(Boolean).map((t) => new Tag(t, t))
+  }
+  return []
+}
+
+/**
+ * 日付の正規化（Dateオブジェクト／文字列のどちらでもISO文字列にする）
+ */
+function toIsoString(value: Date | string | undefined): string | undefined {
+  if (!value) return undefined
+  const date = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+}
+
 export class LocalMarkdownArticleRepository implements IArticleRepository {
   async fetchArticleById(articleId: string): Promise<Article> {
     const entry = await getEntry('posts', articleId)
@@ -43,7 +67,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
       coverImage = new CoverImage(
         entry.data.title,
         entry.data.coverImageAlt || entry.data.title,
-        entry.data.description,
+        entry.data.description ?? '',
         'default-cover.jpg',
         630,
         1200,
@@ -56,7 +80,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
       coverImage = new CoverImage(
         entry.data.title,
         entry.data.coverImageAlt || entry.data.title,
-        entry.data.description,
+        entry.data.description ?? '',
         coverImageUrl.split('/').pop() || 'cover.jpg',
         630,
         1200,
@@ -68,7 +92,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
       coverImage = new CoverImage(
         entry.data.title,
         entry.data.coverImageAlt || entry.data.title,
-        entry.data.description,
+        entry.data.description ?? '',
         'cover.jpg',
         entry.data.coverImage.height || 630,
         entry.data.coverImage.width || 1200,
@@ -80,13 +104,13 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
     return Article.create(
       entry.id,
       entry.data.title,
-      entry.data.description,
+      entry.data.description ?? '',
       coverImage,
-      new Category(entry.data.category, entry.data.category),
-      entry.data.tags.map((t: string) => new Tag(t, t)),
+      new Category(entry.data.category ?? 'other', entry.data.category ?? 'other'),
+      normalizeTags(entry.data.tags),
       htmlBody,
-      entry.data.updatedAt?.toISOString() || entry.data.publishedAt.toISOString(),
-      entry.data.publishedAt.toISOString()
+      toIsoString(entry.data.updatedAt) || toIsoString(entry.data.publishedAt) || new Date(0).toISOString(),
+      toIsoString(entry.data.publishedAt) || new Date(0).toISOString()
     )
   }
 
@@ -149,7 +173,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
           coverImage = new CoverImage(
             entry.data.title,
             entry.data.coverImageAlt || entry.data.title,
-            entry.data.description,
+            entry.data.description ?? '',
             'default-cover.jpg',
             630,
             1200,
@@ -162,7 +186,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
           coverImage = new CoverImage(
             entry.data.title,
             entry.data.coverImageAlt || entry.data.title,
-            entry.data.description,
+            entry.data.description ?? '',
             coverImageUrl.split('/').pop() || 'cover.jpg',
             630,
             1200,
@@ -174,7 +198,7 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
           coverImage = new CoverImage(
             entry.data.title,
             entry.data.coverImageAlt || entry.data.title,
-            entry.data.description,
+            entry.data.description ?? '',
             'cover.jpg',
             entry.data.coverImage.height || 630,
             entry.data.coverImage.width || 1200,
@@ -186,13 +210,13 @@ export class LocalMarkdownArticleRepository implements IArticleRepository {
         return Article.create(
           entry.id,
           entry.data.title,
-          entry.data.description,
+          entry.data.description ?? '',
           coverImage,
-          new Category(entry.data.category, entry.data.category),
-          entry.data.tags.map((t: string) => new Tag(t, t)),
+          new Category(entry.data.category ?? 'other', entry.data.category ?? 'other'),
+          normalizeTags(entry.data.tags),
           htmlBody,
-          entry.data.updatedAt?.toISOString() || entry.data.publishedAt.toISOString(),
-          entry.data.publishedAt.toISOString()
+          toIsoString(entry.data.updatedAt) || toIsoString(entry.data.publishedAt) || new Date(0).toISOString(),
+          toIsoString(entry.data.publishedAt) || new Date(0).toISOString()
         )
       })
     )

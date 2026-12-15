@@ -17,7 +17,7 @@ const posts = defineCollection({
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     category: z.string(),
-    tags: z.array(z.string()),
+    tags: z.array(z.string()).default([]),
     coverImage: z.union([image(), z.string()]).optional(),
     coverImageAlt: z.string().optional(),
     status: z.enum(["published", "draft"]),
