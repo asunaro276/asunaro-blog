@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@import "./tokens.scss";
+
+/* 旧 tailwind.config.js のテーマを移行 */
+@theme {
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-xxl: 1400px;
+
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+  --color-accent: var(--accent);
+  --color-tint: var(--tint);
+
+  --font-logo: "Montserrat Subrayada";
+  --font-title: Arial, Meiryo, "Noto Sans Jp";
+  --font-body: Meiryo, Arial, "Yu Gothic", Roboto, "Noto Sans Jp";
+  --font-code: "Source Han Code JP", HackGen35;
+  --font-sans: Inter, "Noto Sans JP", sans-serif;
+  --font-serif: "Noto Serif JP", serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Tailwind v4 ではデフォルトのボーダー色が currentColor になったため、v3 の見た目を維持する */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+/* ---- Font utility classes ---- */
+.font-sans-jp {
+  font-family: 'Noto Sans JP', 'Inter', sans-serif;
+}
+
+.font-serif-jp {
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  html, body {
+    overflow-x: clip;
+    width: 100%;
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+}
+
+@layer components {
+  /* テーブルのスタイリング */
+  table {
+    @apply w-full my-6 border-collapse;
+    border: 1px solid var(--rule);
+  }
+
+  thead {
+    background-color: var(--bg-2);
+  }
+
+  th {
+    @apply px-4 py-3 text-left font-semibold;
+    border: 1px solid var(--rule);
+    background-color: var(--bg-3);
+    color: var(--fg);
+  }
+
+  td {
+    @apply px-4 py-3;
+    border: 1px solid var(--rule);
+    color: var(--fg);
+  }
+
+  tbody tr:nth-child(odd) {
+    background-color: var(--bg);
+  }
+
+  tbody tr:nth-child(even) {
+    background-color: var(--bg-2);
+  }
+
+  tbody tr:hover {
+    background-color: var(--bg-3);
+    transition: background-color 0.2s ease;
+  }
+
+  @media (max-width: 768px) {
+    table {
+      @apply block overflow-x-auto;
+      white-space: nowrap;
+    }
+  }
+}

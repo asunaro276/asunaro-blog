@@ -2,9 +2,8 @@
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "types": ["bun-types"],
-    "baseUrl": ".",
     "paths": {
-      "/*": ["src/*"],
+      "/*": ["./src/*"],
     },
     "jsx": "react-jsx",
     "jsxImportSource": "react",

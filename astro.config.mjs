@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import react from "@astrojs/react";
-import tailwind from "@astrojs/tailwind";
+import tailwindcss from "@tailwindcss/vite";
 
 import sitemap from "@astrojs/sitemap";
 
@@ -8,11 +8,12 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: 'https://asunaroblog.net',
   srcDir: './src/presentation',
-  integrations: [react(), tailwind(), sitemap()],
+  integrations: [react(), sitemap()],
   image: {
     domains: ['storage.googleapis.com']
   },
   vite: {
+    plugins: [tailwindcss()],
     server: {
       watch: {
         usePolling: true,
