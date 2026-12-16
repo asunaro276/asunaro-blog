@@ -77,11 +77,13 @@ export class Article {
     return result
   }
 
-  static formatDate(date: string): string {
-    if (date === null) {
+  static formatDate(date: string | Date | null | undefined): string {
+    if (!date) {
       return ''
     }
-    const date_converted = date.split('-')
+    // Storybookの静的レンダリングではISO文字列がDateに変換されて渡ることがある
+    const iso = date instanceof Date ? date.toISOString() : String(date)
+    const date_converted = iso.split('-')
     return `${date_converted[0]}.${date_converted[1]}.${date_converted[2].split('T')[0]}`
   }
 }

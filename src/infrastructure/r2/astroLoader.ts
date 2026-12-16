@@ -95,6 +95,13 @@ export function r2Loader(options: R2LoaderOptions): Loader {
   return {
     name: 'r2-loader',
     load: async ({ store, logger, generateDigest }) => {
+      // Storybookなど記事データが不要なビルドではR2への接続自体をスキップする
+      if (process.env.SKIP_R2_CONTENT === '1') {
+        logger.info('SKIP_R2_CONTENT=1: skipping R2 content loading');
+        store.clear();
+        return;
+      }
+
       logger.info(`Loading posts from R2 bucket: ${options.bucket}`);
 
       // 環境変数から認証情報を取得（オプションで上書き可能）
