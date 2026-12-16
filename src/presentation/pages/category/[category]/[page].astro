@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import HomePage from "/presentation/components/HomePage/index.astro";
 import Layout from "/presentation/layouts/Layout.astro";
-import { AstroSeo } from "@astrolib/seo";
+import Seo from "../../../components/common/Seo/index.astro";
 import { Page as PageDomain } from "/domain/models/page/Page";
 import { DIContainer } from "/infrastructure/di/DIContainer";
 
@@ -44,7 +44,7 @@ if (!page) {
 }
 ---
 
-<AstroSeo
+<Seo
 	title="Asunaro Blog"
 	description=`${category.name}カテゴリの記事一覧`
 	openGraph={{
@@ -52,7 +52,7 @@ if (!page) {
 		description: `${category.name}カテゴリの記事一覧`,
 		images: [
 			{
-				url: "https://storage.googleapis.com/p_641d41d3a492e5ac4c9226fe/3ab0e1e0-e610-4dc9-acb4-f7917add37b1/asunaro.png",
+				url: "https://asunaroblog.net/favicons/android-chrome-384x384.png",
 			},
 		],
 	}}

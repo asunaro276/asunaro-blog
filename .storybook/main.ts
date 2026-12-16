@@ -1,5 +1,6 @@
 import type { StorybookConfig } from "@storybook-astro/framework";
 import { react } from "@storybook-astro/framework/integrations";
+import tailwindcss from "@tailwindcss/vite";
 
 const config: StorybookConfig = {
   framework: {
@@ -15,9 +16,10 @@ const config: StorybookConfig = {
   viteFinal: (config) => {
     return {
       ...config,
+      plugins: [...(config.plugins ?? []), tailwindcss()],
       resolve: {
         ...config.resolve,
-        // Vite 6 / Astro 5 ではネイティブで tsconfig のパス解決をサポートしています
+        // Vite / Astro ではネイティブで tsconfig のパス解決をサポートしています
         // @ts-ignore - Storybook の ViteConfig 型定義に未反映の場合があるため
         tsconfigPaths: true,
       },

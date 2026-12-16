@@ -3,7 +3,7 @@ import type { GetStaticPaths } from "astro";
 import Layout from "/presentation/layouts/Layout.astro";
 import PostPage from "/presentation/components/PostPage/index.astro";
 import "highlight.js/styles/monokai-sublime.min.css";
-import { AstroSeo } from "@astrolib/seo";
+import Seo from "../../components/common/Seo/index.astro";
 import { DIContainer } from "/infrastructure/di/DIContainer";
 
 export const getStaticPaths = (async () => {
@@ -22,7 +22,7 @@ const { article, categories, tags, yearmonths, suggestedArticles } =
   await getArticle.execute(id);
 ---
 
-<AstroSeo
+<Seo
   title={article.title}
   description={article.description.replace(/<("[^"]*"|'[^']*'|[^'">])*>/g, "")}
   openGraph={{

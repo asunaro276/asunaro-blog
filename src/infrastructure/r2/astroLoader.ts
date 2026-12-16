@@ -2,6 +2,12 @@ import type { Loader } from 'astro/loaders';
 import matter from 'gray-matter';
 import { createHash } from 'crypto';
 import { R2Client } from './Client';
+import {
+  parseArticleDate,
+  extractDateFromFilename,
+  isSupportedArticleDate,
+} from '../date/parseArticleDate';
+import { resolveArticleTitle } from '../markdown/resolveArticleTitle';
 
 export interface R2LoaderOptions {
   bucket: string;
@@ -136,6 +142,70 @@ export function r2Loader(options: R2LoaderOptions): Loader {
             if (data.coverImage && typeof data.coverImage === 'string' && publicUrl) {
               data.coverImage = transformCoverImageUrl(data.coverImage, publicUrl);
             }
+
+            // frontmatterの正規化
+            // このローダーはparseData（スキーマ検証）を通さないため、
+            // tagsがない／文字列の記事がそのまま届き、利用側の.mapで落ちる。
+            // スキーマ（tags: string[]、デフォルト[]）に合わせてここで揃える。
+            if (Array.isArray(data.tags)) {
+              data.tags = data.tags.map((t: unknown) => String(t));
+            } else if (typeof data.tags === 'string' && data.tags.trim() !== '') {
+              data.tags = data.tags.split(',').map((t: string) => t.trim()).filter(Boolean);
+            } else {
+              if (data.tags !== undefined && data.tags !== null) {
+                logger.warn(`Invalid tags in ${key}: ${JSON.stringify(data.tags)} (treated as [])`);
+              } else {
+                logger.warn(`Missing tags in ${key} (treated as [])`);
+              }
+              data.tags = [];
+            }
+            if (data.description === undefined || data.description === null) {
+              logger.warn(`Missing description in ${key} (treated as '')`);
+              data.description = '';
+            }
+            if (!data.category) {
+              logger.warn(`Missing category in ${key} (treated as 'other')`);
+              data.category = 'other';
+            }
+            // titleが欠落・空だとFEATUREDや記事ページでタイトルが空表示になるため補完する
+            const resolvedTitle = resolveArticleTitle(data.title, body, key);
+            if (resolvedTitle !== data.title) {
+              logger.warn(`Missing title in ${key} (treated as '${resolvedTitle}')`);
+              data.title = resolvedTitle;
+            }
+
+            // 日付の正規化
+            // publishedAtが欠落・不正形式だと利用側で1970年として解釈され、
+            // YearMonthの範囲チェックでビルド全体が落ちる。
+            // 別名フィールド→ファイル名の日付の順に補完し、
+            // それでも決まらない／範囲外（2023年〜今年）の記事は
+            // 警告を出してスキップする。
+            const publishedAt =
+              parseArticleDate(data.publishedAt) ??
+              parseArticleDate(data.date) ??
+              parseArticleDate(data.createdAt) ??
+              parseArticleDate(data.created) ??
+              extractDateFromFilename(key);
+            if (!publishedAt || !isSupportedArticleDate(publishedAt)) {
+              logger.warn(
+                `Invalid or missing publishedAt in ${key}: ${JSON.stringify(data.publishedAt)} (skipped)`
+              );
+              continue;
+            }
+            if (!(data.publishedAt instanceof Date) || data.publishedAt.getTime() !== publishedAt.getTime()) {
+              logger.warn(
+                `Normalized publishedAt in ${key}: ${JSON.stringify(data.publishedAt)} -> ${publishedAt.toISOString()}`
+              );
+            }
+            data.publishedAt = publishedAt;
+
+            const updatedAt = parseArticleDate(data.updatedAt);
+            if (data.updatedAt !== undefined && data.updatedAt !== null && !updatedAt) {
+              logger.warn(
+                `Invalid updatedAt in ${key}: ${JSON.stringify(data.updatedAt)} (treated as publishedAt)`
+              );
+            }
+            data.updatedAt = updatedAt ?? publishedAt;
 
             // IDを生成
             // 1. frontmatterにslugがあればそれを使用
