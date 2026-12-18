@@ -24,7 +24,7 @@
   --font-title: Arial, Meiryo, "Noto Sans Jp";
   --font-body: Meiryo, Arial, "Yu Gothic", Roboto, "Noto Sans Jp";
   --font-code: "Source Han Code JP", HackGen35;
-  --font-sans: Inter, "Noto Sans JP", sans-serif;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
   --font-serif: "Noto Serif JP", serif;
   --font-mono: "JetBrains Mono", monospace;
 }
@@ -42,11 +42,11 @@
 
 /* ---- Font utility classes ---- */
 .font-sans-jp {
-  font-family: 'Noto Sans JP', 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
 }
 
 .font-serif-jp {
-  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
   letter-spacing: -0.025em;
 }
 
