@@ -10,7 +10,7 @@ export default defineConfig({
   srcDir: './src/presentation',
   integrations: [react(), sitemap()],
   image: {
-    domains: ['storage.googleapis.com']
+    domains: ['storage.googleapis.com', 'assets.asunaroblog.net']
   },
   vite: {
     plugins: [tailwindcss()],
