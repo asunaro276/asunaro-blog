@@ -90,6 +90,7 @@ if (article.coverImage.src instanceof URL) {
         alt={article.coverImage.altText ?? article.title}
         style="width: 100%; height: 100%; object-fit: cover;"
         loading="eager"
+        fetchpriority="high"
       />
     </div>
   </div>
