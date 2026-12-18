@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { Article } from "/domain/models/article/Article";
 
 type Props = {
@@ -17,6 +18,12 @@ if (article.coverImage.src instanceof URL) {
 } else {
   imageSrc = '/images/default-cover.svg';
 }
+
+// リモート画像（R2配信）はAstroの画像最適化で表示サイズに合わせた
+// レスポンシブ画像を生成し、カード画像の転送量を削減する
+// （原寸のまま配信されると1枚で250KBを超えるものがあり、
+//  LCP画像やフォントと帯域を奪い合う）
+const isRemoteImage = imageSrc.startsWith('https://assets.asunaroblog.net/');
 ---
 
 <a
@@ -29,12 +36,28 @@ if (article.coverImage.src instanceof URL) {
     data-card-image
     style="aspect-ratio: 4/3; overflow: hidden; background: var(--bg-3);"
   >
-    <img
-      src={imageSrc}
-      alt={article.coverImage.altText ?? article.title}
-      style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;"
-      loading="lazy"
-    />
+    {isRemoteImage ? (
+      <Image
+        src={imageSrc}
+        alt={article.coverImage.altText ?? article.title}
+        width={800}
+        height={600}
+        widths={[400, 600, 720, 800]}
+        sizes="(max-width: 576px) calc(100vw - 32px), (max-width: 992px) calc(50vw - 44px), 286px"
+        format="webp"
+        quality={80}
+        style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;"
+        loading="lazy"
+        fetchpriority="low"
+      />
+    ) : (
+      <img
+        src={imageSrc}
+        alt={article.coverImage.altText ?? article.title}
+        style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;"
+        loading="lazy"
+      />
+    )}
   </div>
 
   <!-- テキスト情報 -->

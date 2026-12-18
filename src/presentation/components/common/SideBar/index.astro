@@ -13,7 +13,7 @@ type Props = {
 };
 const props = Astro.props;
 
-// client:load コンポーネントへはシリアライズ可能なプレーンオブジェクトで渡す
+// client:visible コンポーネントへはシリアライズ可能なプレーンオブジェクトで渡す
 const heatmapData = props.yearmonths.map(ym => ({
   year: ym.year,
   month: ym.month,
@@ -30,7 +30,7 @@ const heatmapData = props.yearmonths.map(ym => ({
     <SideTags tags={props.tags} />
   </div>
   <div style="padding: 24px 0; border-top: 1px solid var(--rule);">
-    <ArchiveHeatmap yearmonths={heatmapData} client:load />
+    <ArchiveHeatmap yearmonths={heatmapData} client:visible />
   </div>
 </div>
 
