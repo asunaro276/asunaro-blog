@@ -55,7 +55,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "chromatic": "^19.0.0",
     "msw": "^3.0.11",
-    "sass": "^1.109.0",
+    "sass": "^2.0.0",
     "storybook": "^11.0.5",
     "tailwindcss": "^4.3.5",
     "to-ico": "^1.1.5",
